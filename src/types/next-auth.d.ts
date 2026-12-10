@@ -7,6 +7,7 @@ declare module "next-auth" {
     email: string
     role: string
     token: string
+    accessTokenExpires?: number
   }
 
   interface Session {
@@ -23,6 +24,7 @@ declare module "next-auth/jwt" {
     id: string
     role: string
     accessToken: string
+    accessTokenExpires?: number
   }
 }
 

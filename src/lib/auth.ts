@@ -2,6 +2,19 @@ import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { type DefaultSession } from "next-auth"
 
+// Igual à validade do token emitido pela API (services-appointment-api: JWT_EXPIRES_IN_SECONDS)
+const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60
+
+// Lê o `exp` (em segundos) do token da API e devolve-o em milissegundos
+function getTokenExpiry(token: string): number | undefined {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString())
+    return typeof payload.exp === "number" ? payload.exp * 1000 : undefined
+  } catch {
+    return undefined
+  }
+}
+
 // Extensão de tipos
 declare module "next-auth" {
   interface Session {
@@ -18,6 +31,7 @@ declare module "next-auth" {
     email?: string | null | undefined
     role: string
     token: string
+    accessTokenExpires?: number
   }
 }
 
@@ -49,7 +63,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             name: data.user.name,
             email: data.user.email,
             role: data.user.role,
-            token: data.token, 
+            token: data.token,
+            accessTokenExpires: getTokenExpiry(data.token),
           };
         } catch (error) {
           console.error("Erro na autenticação:", error);
@@ -67,9 +82,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.role = user.role;
-        token.accessToken = user.token; 
+        token.accessToken = user.token;
+        token.accessTokenExpires = user.accessTokenExpires;
       }
-    
+
+      // Token da API expirado (ou emitido antes de ter expiração): termina a sessão
+      const accessTokenExpires = Number(token.accessTokenExpires ?? 0);
+      if (!accessTokenExpires || Date.now() >= accessTokenExpires) {
+        return null;
+      }
 
       return token;
     },
@@ -89,6 +110,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   session: {
     strategy: "jwt",
+    maxAge: SESSION_MAX_AGE_SECONDS,
   },
   secret: process.env.AUTH_SECRET,
 })
