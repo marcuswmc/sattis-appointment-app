@@ -58,7 +58,7 @@ export function ScheduleManager({ token, isAdmin }: ScheduleManagerProps) {
 
   return (
     <Tabs defaultValue="exceptions" className="gap-6">
-      <TabsList>
+      <TabsList className="w-full md:w-fit">
         <TabsTrigger value="exceptions">Bloqueios e exceções</TabsTrigger>
         <TabsTrigger value="weekly">Horário semanal</TabsTrigger>
       </TabsList>

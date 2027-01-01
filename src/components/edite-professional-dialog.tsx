@@ -15,7 +15,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ScrollArea } from "./ui/scroll-area";
 
 interface Professional {
   _id: string;
@@ -126,14 +125,13 @@ export function EditProfessionalDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md sm:h-[90vh] md:h-auto">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Editar Profissional</DialogTitle>
           <DialogDescription>
             Atualize os dados do profissional abaixo.
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="h-[480px]">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="edit-name">Nome</Label>
@@ -166,7 +164,7 @@ export function EditProfessionalDialog({
                   ) : (
                     <div className="flex flex-col items-center text-muted-foreground">
                       <ImagePlus className="h-6 w-6 mb-1" />
-                      <span className="text-xs">Selecionar imagem</span>
+                      <span className="text-xs text-center">Selecionar imagem</span>
                     </div>
                   )}
                   <Input
@@ -203,7 +201,7 @@ export function EditProfessionalDialog({
             </div>
 
             <div>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Imagem que será exibida ao cliente no momento da
                 marcação.
               </p>
@@ -213,14 +211,20 @@ export function EditProfessionalDialog({
           {/* Serviços */}
           <div className="space-y-2">
             <Label>Serviços</Label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid md:grid-cols-2 md:gap-2">
               {services.map((service) => (
                 <div key={service._id} className="flex items-center gap-2">
                   <Checkbox
+                    id={`edit-service-${service._id}`}
                     checked={selectedServices.includes(service._id)}
                     onCheckedChange={() => handleServiceToggle(service._id)}
                   />
-                  <span className="text-sm">{service.name}</span>
+                  <Label
+                    htmlFor={`edit-service-${service._id}`}
+                    className="flex-1 cursor-pointer text-sm font-normal max-md:min-h-11"
+                  >
+                    {service.name}
+                  </Label>
                 </div>
               ))}
             </div>
@@ -246,7 +250,6 @@ export function EditProfessionalDialog({
             </Button>
           </DialogFooter>
         </form>
-        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

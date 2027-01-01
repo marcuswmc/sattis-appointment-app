@@ -366,7 +366,7 @@ export function AppointmentList({ token }: AppointmentListProps) {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+                  className="data-[state=open]:bg-muted text-muted-foreground relative flex size-8 after:absolute after:-inset-2 max-md:size-8 md:after:hidden"
                   size="icon"
                 >
                   <MoreHorizontal className="h-4 w-4" />
@@ -423,6 +423,10 @@ export function AppointmentList({ token }: AppointmentListProps) {
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
+
+  const selectedAppointment = appointments.find(
+    (appointment) => appointment._id === selectedAppointmentId
+  );
 
   if (isLoading) {
     return (
@@ -625,6 +629,9 @@ export function AppointmentList({ token }: AppointmentListProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Cancelar Agendamento</AlertDialogTitle>
             <AlertDialogDescription>
+              {selectedAppointment
+                ? `${selectedAppointment.customerName}, ${formatDate(selectedAppointment.date)} às ${selectedAppointment.time}. `
+                : ""}
               Tem certeza que deseja cancelar este agendamento?
             </AlertDialogDescription>
           </AlertDialogHeader>

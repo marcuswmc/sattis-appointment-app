@@ -27,7 +27,7 @@ export function PeriodFields({ periods, onChange, disabled }: PeriodFieldsProps)
       <Input
         id={`${id}-${index}-${key}`}
         type="time"
-        className="w-32"
+        className="md:w-32"
         value={periods[index][key] ?? ""}
         disabled={disabled}
         onChange={(e) => update(index, { [key]: e.target.value || (key === "lastStartLong" ? undefined : "") })}
@@ -38,7 +38,7 @@ export function PeriodFields({ periods, onChange, disabled }: PeriodFieldsProps)
   return (
     <div className="space-y-3">
       {periods.map((_, index) => (
-        <div key={index} className="flex flex-wrap items-end gap-3">
+        <div key={index} className="grid grid-cols-2 items-end gap-3 md:flex md:flex-wrap">
           {field(index, "start", "Primeira marcação")}
           {field(index, "lastStart", "Última marcação")}
           {field(index, "lastStartLong", "Última, +45 min")}

@@ -67,6 +67,8 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
     searchParams.get("missed") || ""
   );
 
+  const [isSheetOpen, setIsSheetOpen] = useState(false); // só no telemóvel
+
   useEffect(() => {
     const fetchFiltersData = async () => {
       fetchServicesAndProfessionals(token), fetchCategories(token);
@@ -137,6 +139,14 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
     router.push("/dashboard/appointments");
   };
 
+  // O que está aplicado, para se ver no telemóvel sem abrir os filtros
+  const appliedDate = searchParams.get("date");
+  const appliedFilters = [
+    appliedDate && format(new Date(appliedDate), "EEEEEE, d 'de' MMMM", { locale: pt }),
+    services.find((item) => item._id === searchParams.get("service"))?.name,
+    professionals.find((item) => item._id === searchParams.get("professional"))?.name,
+  ].filter(Boolean);
+
   const DesktopFiltersContent = (
     <div className="flex flex-col md:flex-row md:items-center gap-4 w-full">
       <QuickFilter setToday={setToday} setTomorrow={setTomorrow} date={date} />
@@ -203,7 +213,16 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
 
   const MobileFiltersContent = (
     <div className="flex flex-col gap-4 w-full">
-      <QuickFilter setToday={setToday} setTomorrow={setTomorrow} date={date} />
+      <QuickFilter 
+        setToday={() => {
+          setToday();
+          setIsSheetOpen(false);
+        }}
+        setTomorrow={() => {
+          setTomorrow();
+          setIsSheetOpen(false);
+        }}
+        date={date} />
 
       <div className="space-y-2 flex flex-col w-full">
         <label className="text-sm font-medium">Data</label>
@@ -213,7 +232,7 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
             locale={pt}
             selected={date}
             onSelect={setDate}
-            className="w-full flex justify-center"
+            className="w-full flex justify-center p-0"
           />
         </div>
       </div>
@@ -250,19 +269,19 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       {/* Mobile: exibe o botão que abre o sheet */}
       <div className="md:hidden">
-        <Sheet>
+        <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
           <SheetTrigger asChild>
             <Button
               variant="outline"
               className="w-full flex items-center justify-between"
             >
-              <span className="text-muted-foreground">
-                Filtrar por data, serviço ou profissional..
+              <span className={cn("truncate", appliedFilters.length === 0 && "text-muted-foreground")}>
+                {appliedFilters.join(" · ") || "Data, serviço ou profissional"}
               </span>
               <Filter className="h-6 w-6 text-muted-foreground" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="flex flex-col p-0">
+          <SheetContent side="right" className="flex w-full flex-col p-0">
             <div className="p-4 pb-2">
               <SheetHeader>
                 <SheetTitle>Filtros</SheetTitle>
@@ -275,13 +294,22 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
               {MobileFiltersContent}
             </div>
             <div className="border-t p-4 pt-3 flex justify-end gap-2">
-              <Button variant="outline" onClick={clearFilters}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  clearFilters();
+                  setIsSheetOpen(false);
+                }}
+              >
                 <X className="h-6 w-6" />
                 Limpar
               </Button>
               <Button
                 variant="default"
-                onClick={applyFilters}
+                onClick={() => {
+                  applyFilters();
+                  setIsSheetOpen(false);
+                }}
                 className="flex items-center gap-2"
               >
                 <Search className="h-4 w-4" />

@@ -32,8 +32,8 @@ export default async function DashboardLayout({
       <SidebarInset>
       <div className="flex min-h-screen">
         <div className="flex w-full">
-          <main className="flex-1 overflow-auto px-4 w-full ">
-            <div className="flex h-14 items-center gap-2 justify-between">
+          <main className="min-w-0 flex-1 px-4 w-full md:overflow-auto">
+            <div className="sticky top-0 z-20 -mx-4 bg-background px-4 md:static md:mx-0 md:px-0 flex h-14 items-center gap-2 justify-between">
               <div className="flex md:w-full items-center gap-2 justify-between">
                 <SidebarTrigger className="cursor-pointer" />
                 <ModeToggle/>
@@ -55,7 +55,7 @@ export default async function DashboardLayout({
                 </Avatar>
               </div>
             </div>
-            <div className="pt-8 md:pt-0">{children}</div>
+            <div className="pt-4 md:pt-0">{children}</div>
           </main>
         </div>
       </div>

@@ -108,7 +108,7 @@ export function ExceptionsTab({ token, professionals, studioWeekly }: Exceptions
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-4">
           <Select value={scope} onValueChange={setScope}>
-            <SelectTrigger className="w-48" aria-label="Filtrar por profissional">
+            <SelectTrigger className="w-full md:w-48" aria-label="Filtrar por profissional">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

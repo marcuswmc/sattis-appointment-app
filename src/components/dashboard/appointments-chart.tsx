@@ -87,8 +87,8 @@ export function AppointmentsChart({ stats, period, isMonth }: AppointmentsChartP
               </BarChart>
             </ChartContainer>
             <details className="px-2 text-sm sm:px-0">
-              <summary className="cursor-pointer text-muted-foreground">Ver em tabela</summary>
-              <Table className="mt-2 tabular-nums">
+              <summary className="cursor-pointer max-md:py-3 text-muted-foreground">Ver em tabela</summary>
+              <Table className="mt-2 tabular-nums max-md:text-xs max-md:[&_td]:px-0.5 max-md:[&_th]:px-0.5">
                 <TableHeader>
                   <TableRow>
                     <TableHead>{isMonth ? "Dia" : "Mês"}</TableHead>
@@ -102,7 +102,10 @@ export function AppointmentsChart({ stats, period, isMonth }: AppointmentsChartP
                 <TableBody>
                   {stats.buckets.map((item) => (
                     <TableRow key={item.name}>
-                      <TableCell>{item.name}</TableCell>
+                      <TableCell>
+                        <span className="md:hidden">{item.name.slice(0, 3)}</span>
+                        <span className="hidden md:inline">{item.name}</span>
+                      </TableCell>
                       {STATES.map((state) => (
                         <TableCell key={state} className="text-right">
                           {formatNumber(item[state])}

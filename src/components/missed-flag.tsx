@@ -18,7 +18,7 @@ export function MissedFlag({ isMissed, customerEmail, count }: MissedFlagProps) 
       {count > 0 && (
         <Link
           href={`/dashboard/missed?search=${encodeURIComponent(customerEmail)}`}
-          className="flex items-center gap-1 text-sm text-red-500 hover:underline"
+          className="relative flex items-center gap-1 text-sm text-red-500 after:absolute after:-inset-3 hover:underline md:after:hidden"
           title={label}
           aria-label={`${label}. Ver faltas`}
         >

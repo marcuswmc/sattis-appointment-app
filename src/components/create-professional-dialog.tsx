@@ -18,7 +18,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ScrollArea } from "./ui/scroll-area";
 
 interface Service {
   _id: string;
@@ -144,14 +143,13 @@ export function CreateProfessionalDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md sm:h-[90vh] md:h-auto">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Novo profissional</DialogTitle>
           <DialogDescription>
             Preencha os campos abaixo para criar um novo profissional
           </DialogDescription>
         </DialogHeader>
-          <ScrollArea className="h-[480px]">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Nome</Label>
@@ -216,7 +214,7 @@ export function CreateProfessionalDialog({
             </div>
 
             <div>
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-muted-foreground">
                 Adicione a imagem que será exibida ao cliente no momento da marcação.
               </p>
             </div>
@@ -229,12 +227,12 @@ export function CreateProfessionalDialog({
                 <Loader2 className="h-5 w-5 animate-spin text-primary" />
               </div>
             ) : (
-              <div className="max-h-60 overflow-auto rounded-md border p-2">
+              <div className="md:max-h-60 md:overflow-auto rounded-md border p-2">
                 {services.length > 0 ? (
                   services.map((service) => (
                     <div
                       key={service._id}
-                      className="flex items-center space-x-2 py-1"
+                      className="flex items-center space-x-2 md:py-1"
                     >
                       <Checkbox
                         id={`service-${service._id}`}
@@ -243,7 +241,7 @@ export function CreateProfessionalDialog({
                       />
                       <Label
                         htmlFor={`service-${service._id}`}
-                        className="cursor-pointer text-sm font-normal"
+                        className="flex-1 cursor-pointer text-sm font-normal max-md:min-h-11"
                       >
                         {service.name}
                       </Label>
@@ -283,7 +281,6 @@ export function CreateProfessionalDialog({
             </Button>
           </DialogFooter>
         </form>
-        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

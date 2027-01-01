@@ -175,7 +175,7 @@ export default function HistoryList({ token }: HistoryListProps) {
               {/* No telemóvel a coluna Status fica fora do ecrã */}
               {row.original.canceledAt && (
                 <p className="text-muted-foreground text-xs md:hidden">
-                  Cancelado {canceledByLabel(row.original)}
+                  Cancelada {canceledByLabel(row.original)}
                   <br />
                   {formatStudioDateTime(row.original.canceledAt)}
                 </p>
@@ -256,13 +256,13 @@ export default function HistoryList({ token }: HistoryListProps) {
         header: "Status",
         cell: ({ row }) => {
           return row.original.status === "FINISHED" ? (
-            <div className="bg-primary/80 px-1.5 py-1.5 rounded text-xs text-white text-center">
-              Finished
+            <div className="bg-primary/80 px-1.5 py-1.5 rounded text-xs text-primary-foreground text-center">
+              Concluída
             </div>
           ) : (
             <div className="space-y-1">
-              <div className="bg-primary/30 px-1.5 py-1.5 rounded text-xs text-white text-center">
-                Canceled
+              <div className="bg-primary/20 px-1.5 py-1.5 rounded text-xs text-foreground text-center">
+                Cancelada
               </div>
               {row.original.canceledAt && (
                 <p className="text-muted-foreground w-20 text-center text-xs whitespace-normal">
@@ -285,7 +285,7 @@ export default function HistoryList({ token }: HistoryListProps) {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+                  className="data-[state=open]:bg-muted text-muted-foreground relative flex size-8 after:absolute after:-inset-2 max-md:size-8 md:after:hidden"
                   size="icon"
                 >
                   <MoreHorizontal className="h-4 w-4" />

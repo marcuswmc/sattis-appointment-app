@@ -107,8 +107,8 @@ export function ServiceList({ token }: ServiceListProps) {
         {services.map((service) => (
           <Card key={service._id} className="p-4">
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-3 md:items-center">
+                <div className="flex min-w-0 flex-col gap-1 md:flex-row md:items-center md:gap-2">
                   <h3 className="text-lg font-medium">{service.name}</h3>
                   {service.category && (
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -119,7 +119,7 @@ export function ServiceList({ token }: ServiceListProps) {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <Button
                     variant="outline"
                     size="icon"
