@@ -8,6 +8,7 @@ import { Calendar, ClipboardList, LayoutDashboard, Users, Scissors, LogOut } fro
 import { signOut } from "next-auth/react";
 import type { User } from "next-auth";
 import { useAppointments } from "@/hooks/appointments-context";
+import { CalendarClock } from "lucide-react";
 
 interface NavItem {
   title: string;
@@ -35,6 +36,11 @@ export function DashboardNav({ user }: DashboardNavProps) {
       title: "Marcações",
       href: "/dashboard/appointments",
       icon: <Calendar className="mr-2 h-5 w-5" />,
+    },
+    {
+      title: "Agenda",
+      href: "/dashboard/schedule",
+      icon: <CalendarClock className="mr-2 h-5 w-5" />,
     },
     {
       title: "Histórico",
