@@ -27,6 +27,8 @@ export interface Professional {
 
 export interface Appointment {
   isMissed: boolean;
+  // Não existe nos cancelamentos antigos
+  canceledAt?: string;
   _id: string;
   date: string;
   time: string;

@@ -24,7 +24,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatStudioDateTime } from "@/lib/utils";
 import { matchesCustomer } from "@/lib/customer-search";
 import { useAppointments, type Appointment } from "@/hooks/appointments-context";
 import { canMarkMissed, useMissedActions } from "@/hooks/use-missed-actions";
@@ -242,8 +242,15 @@ export default function HistoryList({ token }: HistoryListProps) {
               Finished
             </div>
           ) : (
-            <div className="bg-primary/30 px-1.5 py-1.5 rounded text-xs text-white text-center">
-              Canceled
+            <div className="space-y-1">
+              <div className="bg-primary/30 px-1.5 py-1.5 rounded text-xs text-white text-center">
+                Canceled
+              </div>
+              {row.original.canceledAt && (
+                <p className="text-muted-foreground text-xs">
+                  Cancelado em {formatStudioDateTime(row.original.canceledAt)}
+                </p>
+              )}
             </div>
           );
         },
