@@ -8,9 +8,9 @@ export function cn(...inputs: ClassValue[]) {
 
 
 export function formatCurrency(value: number): string {
-  return new Intl.NumberFormat("pt-BR", {
+  return new Intl.NumberFormat("pt-PT", {
     style: "currency",
-    currency: "BRL",
+    currency: "EUR",
   }).format(value)
 }
 
