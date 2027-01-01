@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +54,7 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
   );
   const [service, setService] = useState<string>(searchParams.get("service") || "");
   const [professional, setProfessional] = useState<string>(searchParams.get("professional") || "");
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [missed, setMissed] = useState<string>(searchParams.get("missed") || ""); 
 
   useEffect(() => {
@@ -99,24 +100,26 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
     router.push("/dashboard/history");
   };
 
-  // Conteúdo comum dos filtros
-  const FiltersContent = (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        applyFilters();
-      }}
-      className="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4 w-full"
-    >
-      <Input
-        type="search"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Nome, email ou telefone"
-        aria-label="Pesquisar por nome, email ou telefone"
-        className="w-full md:w-60"
-      />
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    applyFilters();
+    setIsSheetOpen(false);
+  };
 
+  const searchInput = (
+    <Input
+      type="search"
+      value={search}
+      onChange={(event) => setSearch(event.target.value)}
+      placeholder="Nome, email ou telefone"
+      aria-label="Pesquisar por nome, email ou telefone"
+      className="w-full md:w-60"
+    />
+  );
+
+  // Filtros comuns ao sheet (mobile) e à barra (desktop)
+  const otherFilters = (
+    <>
       <Popover>
         <PopoverTrigger asChild>
           <Button
@@ -189,30 +192,37 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
         <Search className="h-4 w-4" />
         Filtrar
       </Button>
-    </form>
+    </>
   );
 
   return (
     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      {/* Mobile: exibe o botão que abre o sheet */}
-      <div className="md:hidden w-full">
-        <Sheet>
+      {/* Mobile: pesquisa sempre visível; o ícone abre os restantes filtros */}
+      <div className="md:hidden w-full flex items-center gap-2">
+        <form onSubmit={handleSubmit} className="flex-1">
+          {searchInput}
+        </form>
+        <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
           <SheetTrigger asChild>
             <Button
+              type="button"
               variant="outline"
-              className="w-full flex items-center justify-between"
+              size="icon"
+              aria-label="Abrir mais filtros"
             >
-              <span className="text-muted-foreground">
-                Filtrar por cliente, data, serviço..
-              </span>
-              <Filter className="h-6 w-6 text-gray-500" />
+              <Filter className="h-5 w-5 text-gray-500" />
             </Button>
           </SheetTrigger>
           <SheetContent side="bottom" className="sm:rounded-t-lg p-4">
             <SheetHeader>
               <SheetTitle>Filtros</SheetTitle>
             </SheetHeader>
-            <div className="mt-4">{FiltersContent}</div>
+            <form
+              onSubmit={handleSubmit}
+              className="mt-4 flex flex-col gap-4"
+            >
+              {otherFilters}
+            </form>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="outline" onClick={clearFilters}>
                 <X className="h-6 w-6" />
@@ -225,7 +235,13 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
 
       {/* Desktop: exibe os filtros inline */}
       <div className="hidden md:flex w-full items-center justify-between">
-        {FiltersContent}
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-row flex-wrap items-center gap-4 w-full"
+        >
+          {searchInput}
+          {otherFilters}
+        </form>
         <Button
           variant="outline"
           onClick={clearFilters}
