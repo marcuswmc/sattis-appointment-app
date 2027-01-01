@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Calendar, ClipboardList, Users, Scissors, LogOut, UserX } from "lucide-react";
+import { Calendar, ClipboardList, LayoutDashboard, Users, Scissors, LogOut, UserX } from "lucide-react";
 import { signOut } from "next-auth/react";
 import type { User } from "next-auth";
 import { useAppointments } from "@/hooks/appointments-context";
@@ -28,9 +28,19 @@ export function DashboardNav({ user }: DashboardNavProps) {
 
   const navItems: NavItem[] = [
     {
+      title: "Dashboard",
+      href: "/dashboard",
+      icon: <LayoutDashboard className="mr-2 h-5 w-5" />,
+    },
+    {
       title: "Marcações",
       href: "/dashboard/appointments",
       icon: <Calendar className="mr-2 h-5 w-5" />,
+    },
+    {
+      title: "Faltas",
+      href: "/dashboard/missed",
+      icon: <UserX className="mr-2 h-5 w-5" />,
     },
     {
       title: "Agenda",
@@ -41,11 +51,6 @@ export function DashboardNav({ user }: DashboardNavProps) {
       title: "Histórico",
       href: "/dashboard/history",
       icon: <ClipboardList className="mr-2 h-5 w-5" />,
-    },
-    {
-      title: "Faltas",
-      href: "/dashboard/missed",
-      icon: <UserX className="mr-2 h-5 w-5" />,
     },
     {
       title: "Serviços",
