@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { usePathname, useRouter } from "next/navigation";
+import { cn, todayAppointmentsUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar, ClipboardList, LayoutDashboard, Users, Scissors, LogOut, UserX } from "lucide-react";
 import { signOut } from "next-auth/react";
 import type { User } from "next-auth";
 import { useAppointments } from "@/hooks/appointments-context";
+import { useSidebar } from "@/components/ui/sidebar";
 import { CalendarClock } from "lucide-react";
 
 interface NavItem {
@@ -23,8 +24,10 @@ interface DashboardNavProps {
 
 export function DashboardNav({ user }: DashboardNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const isAdmin = user.role === "ADMIN";
   const { confirmedCount } = useAppointments();
+  const { setOpenMobile } = useSidebar();
 
   const navItems: NavItem[] = [
     {
@@ -66,6 +69,14 @@ export function DashboardNav({ user }: DashboardNavProps) {
     },
   ];
 
+  // A data é calculada no clique, para não ficar presa no dia em que a página foi aberta
+  const openTodayAppointments = (event: React.MouseEvent) => {
+    // Deixa o navegador abrir num novo separador (ctrl/cmd/shift + clique)
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    router.push(todayAppointmentsUrl());
+  };
+
   return (
     <div className="flex h-full flex-col justify-between py-4">
       <nav className="space-y-1 px-2">
@@ -75,8 +86,13 @@ export function DashboardNav({ user }: DashboardNavProps) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={(event) => {
+                // No telemóvel o menu tapa a página: fecha ao escolher
+                setOpenMobile(false);
+                if (item.href === "/dashboard/appointments") openTodayAppointments(event);
+              }}
               className={cn(
-                "flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium",
+                "flex items-center justify-between rounded-md px-3 py-3 md:py-2 text-sm font-medium",
                 pathname === item.href
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground dark:hover:bg-neutral-800 transition-colors"

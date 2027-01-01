@@ -1,5 +1,6 @@
 import { LoginForm } from "@/components/login-form"
 import { auth } from "@/lib/auth"
+import { todayAppointmentsUrl } from "@/lib/utils"
 import { redirect } from "next/navigation"
 import Image from "next/image"
 import { ModeToggle } from "@/components/mode-toggle"
@@ -9,7 +10,7 @@ export default async function LoginPage() {
   const session = await auth()
 
   if (session) {
-    redirect("/dashboard/appointments")
+    redirect(todayAppointmentsUrl("Europe/Lisbon"))
   }
 
   return (
