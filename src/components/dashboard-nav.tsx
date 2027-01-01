@@ -38,19 +38,14 @@ export function DashboardNav({ user }: DashboardNavProps) {
       icon: <Calendar className="mr-2 h-5 w-5" />,
     },
     {
-      title: "Faltas",
-      href: "/dashboard/missed",
-      icon: <UserX className="mr-2 h-5 w-5" />,
-    },
-    {
-      title: "Agenda",
-      href: "/dashboard/schedule",
-      icon: <CalendarClock className="mr-2 h-5 w-5" />,
-    },
-    {
       title: "Histórico",
       href: "/dashboard/history",
       icon: <ClipboardList className="mr-2 h-5 w-5" />,
+    },
+    {
+      title: "Faltas",
+      href: "/dashboard/missed",
+      icon: <UserX className="mr-2 h-5 w-5" />,
     },
     {
       title: "Serviços",
@@ -63,6 +58,11 @@ export function DashboardNav({ user }: DashboardNavProps) {
       href: "/dashboard/professionals",
       icon: <Users className="mr-2 h-5 w-5" />,
       adminOnly: true,
+    },
+    {
+      title: "Agenda",
+      href: "/dashboard/schedule",
+      icon: <CalendarClock className="mr-2 h-5 w-5" />,
     },
   ];
 
