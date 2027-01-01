@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar, ClipboardList, LayoutDashboard, Users, Scissors, LogOut } from "lucide-react";
@@ -9,6 +9,7 @@ import { signOut } from "next-auth/react";
 import type { User } from "next-auth";
 import { useAppointments } from "@/hooks/appointments-context";
 import { CalendarClock } from "lucide-react";
+import { format } from "date-fns";
 
 interface NavItem {
   title: string;
@@ -23,6 +24,7 @@ interface DashboardNavProps {
 
 export function DashboardNav({ user }: DashboardNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const isAdmin = user.role === "ADMIN";
   const { confirmedCount } = useAppointments();
 
@@ -36,11 +38,6 @@ export function DashboardNav({ user }: DashboardNavProps) {
       title: "Marcações",
       href: "/dashboard/appointments",
       icon: <Calendar className="mr-2 h-5 w-5" />,
-    },
-    {
-      title: "Agenda",
-      href: "/dashboard/schedule",
-      icon: <CalendarClock className="mr-2 h-5 w-5" />,
     },
     {
       title: "Histórico",
@@ -59,7 +56,20 @@ export function DashboardNav({ user }: DashboardNavProps) {
       icon: <Users className="mr-2 h-5 w-5" />,
       adminOnly: true,
     },
+    {
+      title: "Agenda",
+      href: "/dashboard/schedule",
+      icon: <CalendarClock className="mr-2 h-5 w-5" />,
+    },
   ];
+
+  // A data é calculada no clique, para não ficar presa no dia em que a página foi aberta
+  const openTodayAppointments = (event: React.MouseEvent) => {
+    // Deixa o navegador abrir num novo separador (ctrl/cmd/shift + clique)
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    router.push(`/dashboard/appointments?date=${format(new Date(), "yyyy-MM-dd")}`);
+  };
 
   return (
     <div className="flex h-full flex-col justify-between py-4">
@@ -70,6 +80,9 @@ export function DashboardNav({ user }: DashboardNavProps) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={
+                item.href === "/dashboard/appointments" ? openTodayAppointments : undefined
+              }
               className={cn(
                 "flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium",
                 pathname === item.href
