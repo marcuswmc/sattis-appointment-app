@@ -28,7 +28,6 @@ export function QuickFilter({ setToday, setTomorrow, date }: QuickFilterProps) {
     <div className="flex gap-2">
       <Button
         variant={urlDate === todayString ? "default" : "outline"}
-        aria-pressed={urlDate === todayString}
         onClick={setToday}
         className="cursor-pointer"
       >
@@ -36,7 +35,6 @@ export function QuickFilter({ setToday, setTomorrow, date }: QuickFilterProps) {
       </Button>
       <Button
         variant={urlDate === tomorrowString ? "default" : "outline"}
-        aria-pressed={urlDate === tomorrowString}
         onClick={setTomorrow}
         className="cursor-pointer"
       >

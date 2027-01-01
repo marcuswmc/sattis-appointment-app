@@ -76,14 +76,6 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
     fetchFiltersData();
   }, [token, fetchServicesAndProfessionals, fetchCategories]);
 
-  // O que está aplicado, para se ver no telemóvel sem abrir os filtros
-  const appliedDate = searchParams.get("date");
-  const appliedFilters = [
-    appliedDate && format(new Date(appliedDate), "EEEEEE, d 'de' MMMM", { locale: pt }),
-    services.find((item) => item._id === searchParams.get("service"))?.name,
-    professionals.find((item) => item._id === searchParams.get("professional"))?.name,
-  ].filter(Boolean);
-
   const applyFilters = () => {
     const params = new URLSearchParams();
 
@@ -129,6 +121,14 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
     setMissed("");
     router.push("/dashboard/appointments");
   };
+
+  // O que está aplicado, para se ver no telemóvel sem abrir os filtros
+  const appliedDate = searchParams.get("date");
+  const appliedFilters = [
+    appliedDate && format(new Date(appliedDate), "EEEEEE, d 'de' MMMM", { locale: pt }),
+    services.find((item) => item._id === searchParams.get("service"))?.name,
+    professionals.find((item) => item._id === searchParams.get("professional"))?.name,
+  ].filter(Boolean);
 
   const DesktopFiltersContent = (
     <div className="flex flex-col md:flex-row md:items-center gap-4 w-full">
