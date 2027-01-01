@@ -85,12 +85,12 @@ export function RegisterMissedDialog({ token }: { token: string | undefined }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button className="cursor-pointer">
+        <Button className="h-11 w-full cursor-pointer md:h-9 md:w-auto">
           <Flag className="h-4 w-4" />
           Marcar falta
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="top-4 max-h-[calc(100dvh-2rem)] translate-y-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)] p-4 sm:top-[50%] sm:translate-y-[-50%] sm:p-6">
         <DialogHeader>
           <DialogTitle>Marcar falta</DialogTitle>
           <DialogDescription>
@@ -99,18 +99,18 @@ export function RegisterMissedDialog({ token }: { token: string | undefined }) {
         </DialogHeader>
 
         <div className="relative">
-          <Search className="text-muted-foreground absolute top-2.5 left-3 h-4 w-4" />
+          <Search className="text-muted-foreground absolute top-3.5 left-3 md:top-2.5 h-4 w-4" />
           <Input
             autoFocus
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Nome, email ou telefone"
             aria-label="Procurar cliente"
-            className="pl-9"
+            className="h-11 pl-9 md:h-9"
           />
         </div>
 
-        <div className="max-h-[50vh] min-h-24 min-w-0 overflow-y-auto" aria-live="polite">
+        <div className="min-h-24 min-w-0 overflow-y-auto sm:max-h-[50vh]" aria-live="polite">
           {isSearching ? (
             <div className="flex justify-center py-8">
               <Loader2 className="h-6 w-6 animate-spin" />
@@ -131,7 +131,7 @@ export function RegisterMissedDialog({ token }: { token: string | undefined }) {
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0 text-sm">
-                    <p className="truncate font-medium">{appointment.customerName}</p>
+                    <p className="font-medium break-words">{appointment.customerName}</p>
                     <p className="text-muted-foreground">
                       {formatDate(appointment.date)} às {appointment.time} ·{" "}
                       {STATUS_LABELS[appointment.status] ?? appointment.status}
@@ -144,7 +144,7 @@ export function RegisterMissedDialog({ token }: { token: string | undefined }) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="cursor-pointer"
+                    className="h-11 cursor-pointer md:h-8"
                     disabled={savingId !== null}
                     onClick={() => handleMark(appointment)}
                   >

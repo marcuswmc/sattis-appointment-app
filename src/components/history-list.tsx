@@ -60,6 +60,12 @@ interface HistoryListProps {
   token: string | undefined;
 }
 
+const canceledByLabel = ({ canceledBy }: Appointment) => {
+  if (canceledBy === "STAFF") return "pela equipe";
+  if (canceledBy === "CUSTOMER") return "pelo cliente";
+  return "";
+};
+
 export default function HistoryList({ token }: HistoryListProps) {
   const searchParams = useSearchParams();
   const {
@@ -163,7 +169,19 @@ export default function HistoryList({ token }: HistoryListProps) {
         accessorKey: "serviceId",
         header: "Serviço",
         cell: ({ row }) => {
-          return <div>{row.original.serviceId.name}</div>;
+          return (
+            <div>
+              {row.original.serviceId.name}
+              {/* No telemóvel a coluna Status fica fora do ecrã */}
+              {row.original.canceledAt && (
+                <p className="text-muted-foreground text-xs md:hidden">
+                  Cancelado {canceledByLabel(row.original)}
+                  <br />
+                  {formatStudioDateTime(row.original.canceledAt)}
+                </p>
+              )}
+            </div>
+          );
         },
         enableHiding: false,
       },
@@ -248,6 +266,7 @@ export default function HistoryList({ token }: HistoryListProps) {
               </div>
               {row.original.canceledAt && (
                 <p className="text-muted-foreground w-20 text-center text-xs whitespace-normal">
+                  {canceledByLabel(row.original)}{" "}
                   {formatStudioDateTime(row.original.canceledAt)}
                 </p>
               )}

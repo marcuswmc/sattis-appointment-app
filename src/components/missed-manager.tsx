@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Loader2, Search, X } from "lucide-react";
+import { Filter, Loader2, Search, X } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,7 +29,7 @@ import { RegisterMissedDialog } from "@/components/register-missed-dialog";
 import { useAppointments, type Appointment } from "@/hooks/appointments-context";
 import { useMissedActions } from "@/hooks/use-missed-actions";
 import { matchesCustomer } from "@/lib/customer-search";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 const PAGE_SIZE = 50;
 const ALL = "all";
@@ -51,6 +51,7 @@ export function MissedManager({ token }: { token: string | undefined }) {
   const [professional, setProfessional] = useState(ALL);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [showFilters, setShowFilters] = useState(false); // só no telemóvel
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [customerToClear, setCustomerToClear] = useState<Appointment | null>(null);
@@ -93,6 +94,9 @@ export function MissedManager({ token }: { token: string | undefined }) {
 
   const hasFilters = Boolean(search || professional !== ALL || from || to);
 
+  const activeFilters = [professional !== ALL, from, to].filter(Boolean).length;
+  const mobileFilter = showFilters ? "" : "hidden md:block";
+
   const clearFilters = () => {
     setSearch("");
     setProfessional(ALL);
@@ -117,7 +121,7 @@ export function MissedManager({ token }: { token: string | undefined }) {
   const showMore = (total: number) =>
     total > limit && (
       <div className="flex justify-center border-t p-3">
-        <Button variant="outline" size="sm" onClick={() => setLimit(limit + PAGE_SIZE)}>
+        <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={() => setLimit(limit + PAGE_SIZE)}>
           Mostrar mais ({total - limit})
         </Button>
       </div>
@@ -138,21 +142,37 @@ export function MissedManager({ token }: { token: string | undefined }) {
       <div className="grid grid-cols-2 items-end gap-3 md:flex md:flex-wrap">
         <div className="col-span-2 space-y-1.5 md:min-w-64 md:flex-1">
           <Label htmlFor="missed-search">Cliente</Label>
-          <div className="relative">
-            <Search className="text-muted-foreground absolute top-2.5 left-3 h-4 w-4" />
-            <Input
-              id="missed-search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Nome, email ou telefone"
-              className="pl-9"
-            />
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="text-muted-foreground absolute top-3.5 left-3 h-4 w-4 md:top-2.5" />
+              <Input
+                id="missed-search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Nome, email ou telefone"
+                className="h-11 pl-9 md:h-9"
+              />
+            </div>
+            <Button
+              variant="outline"
+              className="h-11 min-w-11 md:hidden"
+              onClick={() => setShowFilters(!showFilters)}
+              aria-expanded={showFilters}
+              aria-label={
+                activeFilters > 0
+                  ? `Mais filtros, ${activeFilters} em uso`
+                  : "Mais filtros"
+              }
+            >
+              <Filter className="h-5 w-5" />
+              {activeFilters > 0 && activeFilters}
+            </Button>
           </div>
         </div>
-        <div className="col-span-2 space-y-1.5">
+        <div className={cn("col-span-2 space-y-1.5", mobileFilter)}>
           <Label htmlFor="missed-professional">Profissional</Label>
           <Select value={professional} onValueChange={setProfessional}>
-            <SelectTrigger id="missed-professional" className="w-full cursor-pointer md:w-44">
+            <SelectTrigger id="missed-professional" className="w-full cursor-pointer data-[size=default]:h-11 md:w-44 md:data-[size=default]:h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -165,7 +185,7 @@ export function MissedManager({ token }: { token: string | undefined }) {
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-1.5">
+        <div className={cn("space-y-1.5", mobileFilter)}>
           <Label htmlFor="missed-from">De</Label>
           <Input
             id="missed-from"
@@ -173,10 +193,10 @@ export function MissedManager({ token }: { token: string | undefined }) {
             value={from}
             max={to || undefined}
             onChange={(event) => setFrom(event.target.value)}
-            className="dark:[color-scheme:dark]"
+            className="h-11 md:h-9 dark:[color-scheme:dark]"
           />
         </div>
-        <div className="space-y-1.5">
+        <div className={cn("space-y-1.5", mobileFilter)}>
           <Label htmlFor="missed-to">Até</Label>
           <Input
             id="missed-to"
@@ -184,14 +204,14 @@ export function MissedManager({ token }: { token: string | undefined }) {
             value={to}
             min={from || undefined}
             onChange={(event) => setTo(event.target.value)}
-            className="dark:[color-scheme:dark]"
+            className="h-11 md:h-9 dark:[color-scheme:dark]"
           />
         </div>
         {hasFilters && (
           <Button
             variant="outline"
             onClick={clearFilters}
-            className="col-span-2 cursor-pointer"
+            className="col-span-2 h-11 cursor-pointer md:h-9"
           >
             <X className="h-4 w-4" />
             Limpar filtros
@@ -202,7 +222,7 @@ export function MissedManager({ token }: { token: string | undefined }) {
       {missedError && !hasLoadedMissed ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border py-12 text-sm">
           <p className="text-muted-foreground">Não foi possível carregar as faltas.</p>
-          <Button variant="outline" size="sm" onClick={() => fetchMissedAppointments(token)}>
+          <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={() => fetchMissedAppointments(token)}>
             Tentar novamente
           </Button>
         </div>
@@ -212,7 +232,7 @@ export function MissedManager({ token }: { token: string | undefined }) {
         </div>
       ) : (
         <Tabs defaultValue="appointments" onValueChange={() => setLimit(PAGE_SIZE)}>
-          <TabsList>
+          <TabsList className="h-11 w-full md:h-9 md:w-fit">
             <TabsTrigger value="appointments">Faltas ({filtered.length})</TabsTrigger>
             <TabsTrigger value="customers">Clientes ({customers.length})</TabsTrigger>
           </TabsList>
@@ -223,13 +243,13 @@ export function MissedManager({ token }: { token: string | undefined }) {
               {filtered.slice(0, limit).map((appointment) => (
                 <li
                   key={appointment._id}
-                  className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                  className="flex flex-col gap-3 px-4 py-3 text-sm md:flex-row md:items-center md:justify-between md:gap-4"
                 >
-                  <div className="grid min-w-0 flex-1 gap-1 md:grid-cols-3 md:gap-4">
+                  <div className="grid min-w-0 flex-1 gap-2 md:grid-cols-3 md:gap-4">
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{appointment.customerName}</p>
+                      <p className="font-medium break-words">{appointment.customerName}</p>
                       <p className="text-muted-foreground">{appointment.customerPhone}</p>
-                      <p className="text-muted-foreground truncate">
+                      <p className="text-muted-foreground break-all">
                         {appointment.customerEmail}
                       </p>
                     </div>
@@ -251,7 +271,7 @@ export function MissedManager({ token }: { token: string | undefined }) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="cursor-pointer"
+                    className="h-11 cursor-pointer md:h-8"
                     disabled={pendingId !== null}
                     onClick={() => handleRemove(appointment)}
                     aria-label={`Remover falta de ${appointment.customerName} em ${formatDate(appointment.date)}`}
@@ -270,13 +290,13 @@ export function MissedManager({ token }: { token: string | undefined }) {
               {customers.slice(0, limit).map((customer) => (
                 <li
                   key={customer.customerEmail.toLowerCase()}
-                  className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                  className="flex flex-col gap-3 px-4 py-3 text-sm md:flex-row md:items-center md:justify-between md:gap-4"
                 >
-                  <div className="grid min-w-0 flex-1 gap-1 md:grid-cols-3 md:gap-4">
+                  <div className="grid min-w-0 flex-1 gap-2 md:grid-cols-3 md:gap-4">
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{customer.customerName}</p>
+                      <p className="font-medium break-words">{customer.customerName}</p>
                       <p className="text-muted-foreground">{customer.customerPhone}</p>
-                      <p className="text-muted-foreground truncate">{customer.customerEmail}</p>
+                      <p className="text-muted-foreground break-all">{customer.customerEmail}</p>
                     </div>
                     <div>
                       <Badge variant="destructive">
@@ -290,7 +310,7 @@ export function MissedManager({ token }: { token: string | undefined }) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="cursor-pointer"
+                    className="h-11 cursor-pointer md:h-8"
                     onClick={() => setCustomerToClear(customer)}
                     aria-label={`Remover todas as faltas de ${customer.customerName}`}
                   >
@@ -317,8 +337,9 @@ export function MissedManager({ token }: { token: string | undefined }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Voltar</AlertDialogCancel>
+            <AlertDialogCancel className="h-11 md:h-9">Voltar</AlertDialogCancel>
             <AlertDialogAction
+              className="h-11 md:h-9"
               onClick={() =>
                 customerToClear && clearCustomerMissed(customerToClear.customerEmail)
               }

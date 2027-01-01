@@ -29,6 +29,7 @@ export interface Appointment {
   isMissed: boolean;
   // Não existe nos cancelamentos antigos
   canceledAt?: string;
+  canceledBy?: "STAFF" | "CUSTOMER";
   _id: string;
   date: string;
   time: string;
