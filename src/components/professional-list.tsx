@@ -96,9 +96,9 @@ export function ProfessionalList({ token }: ProfessionalListProps) {
         {professionals.map((professional) => (
           <Card key={professional._id} className="p-4">
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-start justify-between gap-3 md:items-center">
                 <h3 className="text-lg font-medium">{professional.name}</h3>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <Button variant="outline" size="icon" onClick={() => setProfessionalToEdit(professional)}>
                     <Edit className="h-4 w-4" />
                     <span className="sr-only">Editar</span>
@@ -140,7 +140,7 @@ export function ProfessionalList({ token }: ProfessionalListProps) {
                 <div className="mt-1 flex flex-wrap gap-2">
                   {professional.services.length > 0 ? (
                     professional.services.map((service) => (
-                      <Badge key={service._id} variant="secondary">
+                      <Badge key={service._id} variant="secondary" className="shrink whitespace-normal">
                         {service.name}
                       </Badge>
                     ))

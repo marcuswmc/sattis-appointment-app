@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { addDays } from "date-fns";
-import { cn } from "@/lib/utils";
 import { useSearchParams } from "next/navigation";
 
 const formatDateToLocalString = (date: Date): string => {
@@ -28,22 +27,18 @@ export function QuickFilter({ setToday, setTomorrow, date }: QuickFilterProps) {
   return (
     <div className="flex gap-2">
       <Button
-        variant="outline"
+        variant={urlDate === todayString ? "default" : "outline"}
+        aria-pressed={urlDate === todayString}
         onClick={setToday}
-        className={cn(
-          "cursor-pointer",
-          urlDate === todayString && "bg-gray-950 text-white"
-        )}
+        className="cursor-pointer"
       >
         Hoje
       </Button>
       <Button
-        variant="outline"
+        variant={urlDate === tomorrowString ? "default" : "outline"}
+        aria-pressed={urlDate === tomorrowString}
         onClick={setTomorrow}
-        className={cn(
-          "cursor-pointer",
-          urlDate === tomorrowString && "bg-gray-950 text-white"
-        )}
+        className="cursor-pointer"
       >
         Amanhã
       </Button>

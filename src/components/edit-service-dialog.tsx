@@ -145,6 +145,7 @@ export function EditServiceDialog({
               <Input
                 id="price"
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="0.01"
                 value={price}
@@ -158,6 +159,7 @@ export function EditServiceDialog({
               <Input
                 id="duration"
                 type="number"
+                inputMode="numeric"
                 min="1"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
@@ -168,10 +170,10 @@ export function EditServiceDialog({
 
           <div className="space-y-2">
             <Label>Categorias</Label>
-            <div className="max-h-60 overflow-auto rounded-md border p-2">
+            <div className="md:max-h-60 md:overflow-auto rounded-md border p-2">
               {categories.length > 0 ? (
                 categories.map((category) => (
-                  <div key={category._id} className="flex items-center space-x-2 py-1">
+                  <div key={category._id} className="flex items-center space-x-2 md:py-1">
                     <Checkbox
                       id={`category-${category._id}`}
                       checked={selectedCategory === category._id}
@@ -183,7 +185,7 @@ export function EditServiceDialog({
                     />
                     <Label 
                       htmlFor={`category-${category._id}`} 
-                      className="cursor-pointer text-sm font-normal"
+                      className="flex-1 cursor-pointer text-sm font-normal max-md:min-h-11"
                     >
                       {category.name}
                     </Label>

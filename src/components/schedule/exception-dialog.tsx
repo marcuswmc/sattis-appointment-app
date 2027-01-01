@@ -131,14 +131,14 @@ export function ExceptionDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{exception ? "Editar na agenda" : "Adicionar à agenda"}</DialogTitle>
           <DialogDescription>Feriados, férias, horas bloqueadas ou dias extra de atendimento.</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="exception-type">O que acontece</Label>
               <Select value={input.type} onValueChange={(v) => changeType(v as ExceptionType)}>
@@ -198,7 +198,7 @@ export function ExceptionDialog({
           </div>
 
           {input.type === "BLOCK" && (
-            <fieldset className="space-y-3">
+            <fieldset className="min-w-0 space-y-3">
               <legend className="text-sm font-medium">Horas sem marcações</legend>
               <div className="flex flex-wrap gap-2">
                 {workday.map((p) => (
@@ -214,27 +214,27 @@ export function ExceptionDialog({
                 ))}
               </div>
               {input.ranges.map((range, index) => (
-                <div key={index} className="flex items-end gap-3">
-                  <div className="space-y-1">
+                <div key={index} className="flex items-end gap-2 md:gap-3">
+                  <div className="min-w-0 flex-1 space-y-1 md:flex-none">
                     <Label htmlFor={`range-from-${index}`} className="text-xs text-muted-foreground">
                       Das
                     </Label>
                     <Input
                       id={`range-from-${index}`}
                       type="time"
-                      className="w-32"
+                      className="max-md:px-2 md:w-32"
                       value={range.from}
                       onChange={(e) => updateRange(index, { from: e.target.value })}
                     />
                   </div>
-                  <div className="space-y-1">
+                  <div className="min-w-0 flex-1 space-y-1 md:flex-none">
                     <Label htmlFor={`range-to-${index}`} className="text-xs text-muted-foreground">
                       Volta às
                     </Label>
                     <Input
                       id={`range-to-${index}`}
                       type="time"
-                      className="w-32"
+                      className="max-md:px-2 md:w-32"
                       value={range.to}
                       onChange={(e) => updateRange(index, { to: e.target.value })}
                     />

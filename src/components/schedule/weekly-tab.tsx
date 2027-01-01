@@ -100,7 +100,7 @@ export function WeeklyTab({ token, isAdmin, professionals, studioWeekly, onSaved
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-4">
         <Select value={scope} onValueChange={setScope}>
-          <SelectTrigger className="w-48" aria-label="Horário de">
+          <SelectTrigger className="w-full md:w-48" aria-label="Horário de">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -169,7 +169,7 @@ export function WeeklyTab({ token, isAdmin, professionals, studioWeekly, onSaved
       )}
 
       {isAdmin && (
-        <Button onClick={handleSave} disabled={saving}>
+        <Button onClick={handleSave} disabled={saving} className="w-full md:w-auto">
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           Guardar horário
         </Button>

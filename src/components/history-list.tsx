@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,11 +24,12 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import { formatDate, formatStudioDateTime } from "@/lib/utils";
+import { canceledByLabel, formatDate, formatStudioDateTime } from "@/lib/utils";
 import { matchesCustomer } from "@/lib/customer-search";
 import { useAppointments, type Appointment } from "@/hooks/appointments-context";
 import { canMarkMissed, useMissedActions } from "@/hooks/use-missed-actions";
 import { MissedFlag } from "@/components/missed-flag";
+import { AppointmentCard, scrollToTopOnMobile } from "@/components/appointment-card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,12 +60,6 @@ import {
 interface HistoryListProps {
   token: string | undefined;
 }
-
-const canceledByLabel = ({ canceledBy }: Appointment) => {
-  if (canceledBy === "STAFF") return "pela equipe";
-  if (canceledBy === "CUSTOMER") return "pelo cliente";
-  return "";
-};
 
 export default function HistoryList({ token }: HistoryListProps) {
   const searchParams = useSearchParams();
@@ -163,25 +158,40 @@ export default function HistoryList({ token }: HistoryListProps) {
     getMissedCount,
   ]);
 
+  const renderActions = useCallback(
+    (appointment: Appointment) => (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+            size="icon"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+            <span className="sr-only">Abrir menu</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            disabled={!appointment.isMissed && !canMarkMissed(appointment)}
+            onClick={() => setMissed(appointment, !appointment.isMissed)}
+          >
+            <Flag className="mr-2 h-4 w-4" />
+            {appointment.isMissed ? "Remover falta" : "Marcar com falta"}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ),
+    [setMissed]
+  );
+
   const columns: ColumnDef<Appointment>[] = useMemo(
     () => [
       {
         accessorKey: "serviceId",
         header: "Serviço",
         cell: ({ row }) => {
-          return (
-            <div>
-              {row.original.serviceId.name}
-              {/* No telemóvel a coluna Status fica fora do ecrã */}
-              {row.original.canceledAt && (
-                <p className="text-muted-foreground text-xs md:hidden">
-                  Cancelado {canceledByLabel(row.original)}
-                  <br />
-                  {formatStudioDateTime(row.original.canceledAt)}
-                </p>
-              )}
-            </div>
-          );
+          return <div>{row.original.serviceId.name}</div>;
         },
         enableHiding: false,
       },
@@ -256,17 +266,17 @@ export default function HistoryList({ token }: HistoryListProps) {
         header: "Status",
         cell: ({ row }) => {
           return row.original.status === "FINISHED" ? (
-            <div className="bg-primary/80 px-1.5 py-1.5 rounded text-xs text-white text-center">
-              Finished
+            <div className="bg-primary/80 px-1.5 py-1.5 rounded text-xs text-primary-foreground text-center">
+              Concluída
             </div>
           ) : (
             <div className="space-y-1">
-              <div className="bg-primary/30 px-1.5 py-1.5 rounded text-xs text-white text-center">
-                Canceled
+              <div className="bg-primary/20 px-1.5 py-1.5 rounded text-xs text-foreground text-center">
+                Cancelada
               </div>
               {row.original.canceledAt && (
                 <p className="text-muted-foreground w-20 text-center text-xs whitespace-normal">
-                  {canceledByLabel(row.original)}{" "}
+                  {canceledByLabel(row.original.canceledBy)}{" "}
                   {formatStudioDateTime(row.original.canceledAt)}
                 </p>
               )}
@@ -277,37 +287,11 @@ export default function HistoryList({ token }: HistoryListProps) {
       {
         id: "actions",
         header: "Ações",
-        cell: ({ row }) => {
-          const appointment = row.original;
-
-          return (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
-                  size="icon"
-                >
-                  <MoreHorizontal className="h-4 w-4" />
-                  <span className="sr-only">Abrir menu</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  disabled={!appointment.isMissed && !canMarkMissed(appointment)}
-                  onClick={() => setMissed(appointment, !appointment.isMissed)}
-                >
-                  <Flag className="mr-2 h-4 w-4" />
-                  {appointment.isMissed ? "Remover falta" : "Marcar com falta"}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          );
-        },
+        cell: ({ row }) => renderActions(row.original),
         enableHiding: false,
       },
     ],
-    [getMissedCount, setMissed]
+    [getMissedCount, renderActions]
   );
 
   const table = useReactTable({
@@ -344,7 +328,23 @@ export default function HistoryList({ token }: HistoryListProps) {
   return (
     <div className="w-full h-full flex flex-col gap-4">
       <div className="relative flex flex-col gap-4 overflow-auto">
-        <div className="overflow-hidden rounded-lg border">
+        <ul className="space-y-3 md:hidden">
+          {table.getRowModel().rows.map((row) => (
+            <AppointmentCard
+              key={row.id}
+              appointment={row.original}
+              missedCount={getMissedCount(row.original.customerEmail)}
+              actions={renderActions(row.original)}
+            />
+          ))}
+          {table.getRowModel().rows.length === 0 && (
+            <li className="rounded-lg border px-4 py-10 text-center text-sm">
+              Nenhum agendamento encontrado.
+            </li>
+          )}
+        </ul>
+
+        <div className="hidden overflow-hidden rounded-lg border md:block">
           <Table>
             <TableHeader className="bg-muted sticky top-0 z-10">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -443,7 +443,10 @@ export default function HistoryList({ token }: HistoryListProps) {
                 variant="outline"
                 className="size-8"
                 size="icon"
-                onClick={() => table.previousPage()}
+                onClick={() => {
+                  table.previousPage();
+                  scrollToTopOnMobile();
+                }}
                 disabled={!table.getCanPreviousPage()}
               >
                 <span className="sr-only">Ir para página anterior</span>
@@ -453,7 +456,10 @@ export default function HistoryList({ token }: HistoryListProps) {
                 variant="outline"
                 className="size-8"
                 size="icon"
-                onClick={() => table.nextPage()}
+                onClick={() => {
+                  table.nextPage();
+                  scrollToTopOnMobile();
+                }}
                 disabled={!table.getCanNextPage()}
               >
                 <span className="sr-only">Ir para próxima página</span>

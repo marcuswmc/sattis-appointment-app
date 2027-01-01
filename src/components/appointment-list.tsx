@@ -33,6 +33,7 @@ import { toast } from "sonner";
 import { useAppointments, type Appointment } from "@/hooks/appointments-context";
 import { canMarkMissed, useMissedActions } from "@/hooks/use-missed-actions";
 import { MissedFlag } from "@/components/missed-flag";
+import { AppointmentCard, scrollToTopOnMobile } from "@/components/appointment-card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -279,6 +280,43 @@ export function AppointmentList({ token }: AppointmentListProps) {
     [token, setAppointments]
   );
 
+  const renderActions = useCallback(
+    (appointment: Appointment) => (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+            size="icon"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+            <span className="sr-only">Abrir menu</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            onClick={() => handleFinishAppointment(appointment._id)}
+          >
+            <Check className="mr-2 h-4 w-4" /> Finalizar
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => handleCancelAppointment(appointment._id)}
+          >
+            <X className="mr-2 h-4 w-4" /> Cancelar
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!appointment.isMissed && !canMarkMissed(appointment)}
+            onClick={() => setMissed(appointment, !appointment.isMissed)}
+          >
+            <Flag className="mr-2 h-4 w-4" />
+            {appointment.isMissed ? "Remover falta" : "Marcar com falta"}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ),
+    [handleFinishAppointment, handleCancelAppointment, setMissed]
+  );
+
   const columns: ColumnDef<Appointment>[] = useMemo(
     () => [
       {
@@ -358,47 +396,11 @@ export function AppointmentList({ token }: AppointmentListProps) {
       {
         id: "actions",
         header: "Ações",
-        cell: ({ row }) => {
-          const appointment = row.original;
-
-          return (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
-                  size="icon"
-                >
-                  <MoreHorizontal className="h-4 w-4" />
-                  <span className="sr-only">Abrir menu</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={() => handleFinishAppointment(appointment._id)}
-                >
-                  <Check className="mr-2 h-4 w-4" /> Finalizar
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => handleCancelAppointment(appointment._id)}
-                >
-                  <X className="mr-2 h-4 w-4" /> Cancelar
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  disabled={!appointment.isMissed && !canMarkMissed(appointment)}
-                  onClick={() => setMissed(appointment, !appointment.isMissed)}
-                >
-                  <Flag className="mr-2 h-4 w-4" />
-                  {appointment.isMissed ? "Remover falta" : "Marcar com falta"}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          );
-        },
+        cell: ({ row }) => renderActions(row.original),
         enableHiding: false,
       },
     ],
-    [getMissedCount, handleFinishAppointment, handleCancelAppointment, setMissed]
+    [getMissedCount, renderActions]
   );
 
   const table = useReactTable({
@@ -424,6 +426,10 @@ export function AppointmentList({ token }: AppointmentListProps) {
     getSortedRowModel: getSortedRowModel(),
   });
 
+  const selectedAppointment = appointments.find(
+    (appointment) => appointment._id === selectedAppointmentId
+  );
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
@@ -442,7 +448,7 @@ export function AppointmentList({ token }: AppointmentListProps) {
             date={currentDateFilter}
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="hidden items-center gap-2 md:flex">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
@@ -490,7 +496,23 @@ export function AppointmentList({ token }: AppointmentListProps) {
       </div>
 
       <div className="relative flex flex-col gap-4 overflow-auto">
-        <div className="overflow-hidden rounded-lg border">
+        <ul className="space-y-3 md:hidden">
+          {table.getRowModel().rows.map((row) => (
+            <AppointmentCard
+              key={row.id}
+              appointment={row.original}
+              missedCount={getMissedCount(row.original.customerEmail)}
+              actions={renderActions(row.original)}
+            />
+          ))}
+          {table.getRowModel().rows.length === 0 && (
+            <li className="rounded-lg border px-4 py-10 text-center text-sm">
+              Nenhum agendamento encontrado.
+            </li>
+          )}
+        </ul>
+
+        <div className="hidden overflow-hidden rounded-lg border md:block">
           <Table>
             <TableHeader className="bg-muted sticky top-0 z-10">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -589,7 +611,10 @@ export function AppointmentList({ token }: AppointmentListProps) {
                 variant="outline"
                 className="size-8"
                 size="icon"
-                onClick={() => table.previousPage()}
+                onClick={() => {
+                  table.previousPage();
+                  scrollToTopOnMobile();
+                }}
                 disabled={!table.getCanPreviousPage()}
               >
                 <span className="sr-only">Ir para página anterior</span>
@@ -599,7 +624,10 @@ export function AppointmentList({ token }: AppointmentListProps) {
                 variant="outline"
                 className="size-8"
                 size="icon"
-                onClick={() => table.nextPage()}
+                onClick={() => {
+                  table.nextPage();
+                  scrollToTopOnMobile();
+                }}
                 disabled={!table.getCanNextPage()}
               >
                 <span className="sr-only">Ir para próxima página</span>
@@ -625,6 +653,9 @@ export function AppointmentList({ token }: AppointmentListProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Cancelar Agendamento</AlertDialogTitle>
             <AlertDialogDescription>
+              {selectedAppointment
+                ? `${selectedAppointment.customerName}, ${formatDate(selectedAppointment.date)} às ${selectedAppointment.time}. `
+                : ""}
               Tem certeza que deseja cancelar este agendamento?
             </AlertDialogDescription>
           </AlertDialogHeader>

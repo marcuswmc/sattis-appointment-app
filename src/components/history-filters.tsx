@@ -213,7 +213,7 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
               <Filter className="h-5 w-5 text-gray-500" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="bottom" className="sm:rounded-t-lg p-4">
+          <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto sm:rounded-t-lg p-4">
             <SheetHeader>
               <SheetTitle>Filtros</SheetTitle>
             </SheetHeader>
@@ -224,7 +224,13 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
               {otherFilters}
             </form>
             <div className="mt-4 flex justify-end gap-2">
-              <Button variant="outline" onClick={clearFilters}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  clearFilters();
+                  setIsSheetOpen(false);
+                }}
+              >
                 <X className="h-6 w-6" />
                 Limpar
               </Button>
