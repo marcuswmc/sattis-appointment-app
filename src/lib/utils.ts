@@ -46,9 +46,3 @@ export function formatStudioDateTime(date: string | Date): string {
   })
   return `${day} às\u00a0${time}`
 }
-
-export function canceledByLabel(canceledBy?: "STAFF" | "CUSTOMER"): string {
-  if (canceledBy === "STAFF") return "pela equipe"
-  if (canceledBy === "CUSTOMER") return "pelo cliente"
-  return ""
-}
