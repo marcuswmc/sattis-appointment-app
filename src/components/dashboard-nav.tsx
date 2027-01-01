@@ -8,6 +8,7 @@ import { Calendar, ClipboardList, LayoutDashboard, Users, Scissors, LogOut } fro
 import { signOut } from "next-auth/react";
 import type { User } from "next-auth";
 import { useAppointments } from "@/hooks/appointments-context";
+import { useSidebar } from "@/components/ui/sidebar";
 import { CalendarClock } from "lucide-react";
 
 interface NavItem {
@@ -26,6 +27,7 @@ export function DashboardNav({ user }: DashboardNavProps) {
   const router = useRouter();
   const isAdmin = user.role === "ADMIN";
   const { confirmedCount } = useAppointments();
+  const { setOpenMobile } = useSidebar();
 
   const navItems: NavItem[] = [
     {
@@ -79,11 +81,13 @@ export function DashboardNav({ user }: DashboardNavProps) {
             <Link
               key={item.href}
               href={item.href}
-              onClick={
-                item.href === "/dashboard/appointments" ? openTodayAppointments : undefined
-              }
+              onClick={(event) => {
+                // No telemóvel o menu tapa a página: fecha ao escolher
+                setOpenMobile(false);
+                if (item.href === "/dashboard/appointments") openTodayAppointments(event);
+              }}
               className={cn(
-                "flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium",
+                "flex items-center justify-between rounded-md px-3 py-3 md:py-2 text-sm font-medium",
                 pathname === item.href
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground dark:hover:bg-neutral-800 transition-colors"
