@@ -3,10 +3,15 @@ import type { YearStats } from "@/lib/dashboard-stats"
 import { cn } from "@/lib/utils"
 import { formatEuro, formatNumber, formatShare } from "@/components/dashboard/format"
 
-export function YearCards({ stats, isAdmin }: { stats: YearStats; isAdmin: boolean }) {
+interface YearCardsProps {
+  stats: YearStats
+  isAdmin: boolean
+}
+
+export function YearCards({ stats, isAdmin }: YearCardsProps) {
   const cards = [
     {
-      label: `Marcações em ${stats.year}`,
+      label: "Marcações",
       value: formatNumber(stats.total),
       detail: `${formatNumber(stats.upcoming)} por realizar`,
     },

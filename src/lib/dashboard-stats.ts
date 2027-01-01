@@ -5,9 +5,29 @@ export type AppointmentState = "finished" | "missed" | "confirmed" | "canceled"
 
 export type StateCounts = Record<AppointmentState, number>
 
-export interface MonthStats extends StateCounts {
-  /** 0 = janeiro */
-  month: number
+export const MONTHS = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+]
+
+/** Uma coluna do gráfico: um mês do ano, ou um dia quando há um mês escolhido */
+export interface BucketStats extends StateCounts {
+  name: string
+}
+
+/** "2027", ou "março de 2027" quando há um mês escolhido (0 = janeiro) */
+export function formatPeriod(year: number, month: number | null): string {
+  return month === null ? String(year) : `${MONTHS[month].toLowerCase()} de ${year}`
 }
 
 export interface RankingItem {
@@ -16,6 +36,7 @@ export interface RankingItem {
   count: number
 }
 
+/** Números de um ano, ou só do mês escolhido desse ano */
 export interface YearStats extends StateCounts {
   year: number
   total: number
@@ -25,7 +46,7 @@ export interface YearStats extends StateCounts {
   overdue: number
   /** Soma do preço atual dos serviços concluídos (a marcação não guarda o preço cobrado) */
   value: number
-  months: MonthStats[]
+  buckets: BucketStats[]
   byProfessional: RankingItem[]
   byService: RankingItem[]
 }
@@ -76,9 +97,18 @@ function addTo(
   items.set(id, item)
 }
 
-function buildYear(year: number, appointments: Appointment[], todayKey: string): YearStats {
+function buildYear(
+  year: number,
+  month: number | null,
+  appointments: Appointment[],
+  todayKey: string
+): YearStats {
   const counts = emptyCounts()
-  const months: MonthStats[] = Array.from({ length: 12 }, (_, month) => ({ month, ...emptyCounts() }))
+  const names =
+    month === null
+      ? MONTHS
+      : Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, i) => String(i + 1))
+  const buckets: BucketStats[] = names.map((name) => ({ name, ...emptyCounts() }))
   const professionals = new Map<string, RankingItem>()
   const services = new Map<string, RankingItem>()
   let total = 0
@@ -90,9 +120,15 @@ function buildYear(year: number, appointments: Appointment[], todayKey: string):
     const state = getState(appointment)
     if (!state) continue
 
+    const appointmentMonth = Number(appointment.date.slice(5, 7)) - 1
+    if (month !== null && appointmentMonth !== month) continue
+
+    const bucket =
+      buckets[month === null ? appointmentMonth : Number(appointment.date.slice(8, 10)) - 1]
+
     total++
     counts[state]++
-    months[Number(appointment.date.slice(5, 7)) - 1][state]++
+    if (bucket) bucket[state]++
 
     if (state === "confirmed") {
       if (appointment.date.slice(0, 10) >= todayKey) upcoming++
@@ -112,13 +148,18 @@ function buildYear(year: number, appointments: Appointment[], todayKey: string):
     upcoming,
     overdue,
     value,
-    months,
+    buckets,
     byProfessional: rank(professionals),
     byService: rank(services),
   }
 }
 
-export function buildDashboardStats(appointments: Appointment[], now: Date): DashboardStats {
+/** `month` (0 = janeiro) limita os números de todos os anos a esse mês; null mostra o ano inteiro */
+export function buildDashboardStats(
+  appointments: Appointment[],
+  now: Date,
+  month: number | null
+): DashboardStats {
   const currentYear = now.getFullYear()
   const todayKey = toDateKey(now)
   const lastKey = toDateKey(new Date(currentYear, now.getMonth(), now.getDate() + 6))
@@ -147,7 +188,7 @@ export function buildDashboardStats(appointments: Appointment[], now: Date): Das
 
   return {
     currentYear,
-    years: Array.from(byYear, ([year, list]) => buildYear(year, list, todayKey)).sort(
+    years: Array.from(byYear, ([year, list]) => buildYear(year, month, list, todayKey)).sort(
       (a, b) => b.year - a.year
     ),
     today,

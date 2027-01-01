@@ -8,12 +8,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import type { YearStats } from "@/lib/dashboard-stats"
+import { MONTHS, type YearStats } from "@/lib/dashboard-stats"
 import { formatEuro, formatNumber } from "@/components/dashboard/format"
 
 interface YearsTableProps {
   years: YearStats[]
   currentYear: number
+  month: number | null
   isAdmin: boolean
 }
 
@@ -25,7 +26,7 @@ const COLUMNS = [
   { key: "canceled", label: "Canceladas" },
 ] as const
 
-export function YearsTable({ years, currentYear, isAdmin }: YearsTableProps) {
+export function YearsTable({ years, currentYear, month, isAdmin }: YearsTableProps) {
   const previous = years.filter((item) => item.year < currentYear)
   const sum = (key: (typeof COLUMNS)[number]["key"] | "value") =>
     previous.reduce((total, item) => total + item[key], 0)
@@ -33,7 +34,9 @@ export function YearsTable({ years, currentYear, isAdmin }: YearsTableProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ano a ano</CardTitle>
+        <CardTitle>
+          {month === null ? "Ano a ano" : `${MONTHS[month]}, ano a ano`}
+        </CardTitle>
         <CardDescription>
           {currentYear} à parte, com o total dos anos anteriores no fim
         </CardDescription>

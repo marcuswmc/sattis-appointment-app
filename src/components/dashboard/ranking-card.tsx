@@ -6,11 +6,11 @@ const MAX_ITEMS = 8
 
 interface RankingCardProps {
   title: string
-  year: number
+  period: string
   items: RankingItem[]
 }
 
-export function RankingCard({ title, year, items }: RankingCardProps) {
+export function RankingCard({ title, period, items }: RankingCardProps) {
   const visible = items.slice(0, MAX_ITEMS)
   const hidden = items.length - visible.length
   const max = visible[0]?.count ?? 0
@@ -19,11 +19,11 @@ export function RankingCard({ title, year, items }: RankingCardProps) {
     <Card className="min-w-0">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
-        <CardDescription>{year}, sem contar as canceladas</CardDescription>
+        <CardDescription>Em {period}, sem contar as canceladas</CardDescription>
       </CardHeader>
       <CardContent>
         {visible.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Sem marcações neste ano.</p>
+          <p className="text-sm text-muted-foreground">Sem marcações em {period}.</p>
         ) : (
           <ol className="space-y-3 text-sm">
             {visible.map((item) => (

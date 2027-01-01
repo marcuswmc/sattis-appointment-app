@@ -4,15 +4,22 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { Loader2 } from "lucide-react"
 
-import { MonthlyChart } from "@/components/dashboard/monthly-chart"
+import { AppointmentsChart } from "@/components/dashboard/appointments-chart"
 import { RankingCard } from "@/components/dashboard/ranking-card"
 import { YearCards } from "@/components/dashboard/year-cards"
 import { YearsTable } from "@/components/dashboard/years-table"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAppointments, type Appointment } from "@/hooks/appointments-context"
-import { buildDashboardStats, toDateKey } from "@/lib/dashboard-stats"
+import { buildDashboardStats, formatPeriod, MONTHS, toDateKey } from "@/lib/dashboard-stats"
 
 interface DashboardOverviewProps {
   token: string | undefined
@@ -25,6 +32,7 @@ export function DashboardOverview({ token, isAdmin }: DashboardOverviewProps) {
   const [hasError, setHasError] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
+  const [month, setMonth] = useState<number | null>(null) // null = ano inteiro
 
   // Pedido próprio em vez do fetchAppointments do contexto: esse faz também um pedido
   // de faltas por cada cliente, o que aqui seria um por cada cliente de todos os anos.
@@ -59,7 +67,10 @@ export function DashboardOverview({ token, isAdmin }: DashboardOverviewProps) {
     return () => controller.abort()
   }, [load])
 
-  const stats = useMemo(() => (data ? buildDashboardStats(data, new Date()) : null), [data])
+  const stats = useMemo(
+    () => (data ? buildDashboardStats(data, new Date(), month) : null),
+    [data, month]
+  )
 
   if (!stats) {
     return hasError ? (
@@ -77,6 +88,7 @@ export function DashboardOverview({ token, isAdmin }: DashboardOverviewProps) {
 
   const year = selectedYear ?? stats.currentYear
   const yearStats = stats.years.find((item) => item.year === year) ?? stats.years[0]
+  const period = formatPeriod(yearStats.year, month)
 
   return (
     <div className="@container/main space-y-6 pb-6">
@@ -91,31 +103,58 @@ export function DashboardOverview({ token, isAdmin }: DashboardOverviewProps) {
         Próximos 7 dias: {stats.nextSevenDays}
       </p>
 
-      <Tabs value={String(yearStats.year)} onValueChange={(value) => setSelectedYear(Number(value))}>
-        <TabsList aria-label="Ano" className="max-w-full justify-start overflow-x-auto">
-          {stats.years.map((item) => (
-            <TabsTrigger key={item.year} value={String(item.year)} className="cursor-pointer px-4">
-              {item.year}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-wrap items-center gap-3">
+        <Tabs
+          value={String(yearStats.year)}
+          onValueChange={(value) => setSelectedYear(Number(value))}
+          className="max-w-full"
+        >
+          <TabsList aria-label="Ano" className="max-w-full justify-start overflow-x-auto">
+            {stats.years.map((item) => (
+              <TabsTrigger key={item.year} value={String(item.year)} className="cursor-pointer px-4">
+                {item.year}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Select
+          value={month === null ? "all" : String(month)}
+          onValueChange={(value) => setMonth(value === "all" ? null : Number(value))}
+        >
+          <SelectTrigger aria-label="Mês" className="w-40 cursor-pointer">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Ano inteiro</SelectItem>
+            {MONTHS.map((name, index) => (
+              <SelectItem key={name} value={String(index)}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       <YearCards stats={yearStats} isAdmin={isAdmin} />
-      <MonthlyChart stats={yearStats} />
+      <AppointmentsChart stats={yearStats} period={period} isMonth={month !== null} />
       <div className="grid grid-cols-1 gap-4 @3xl/main:grid-cols-2">
         <RankingCard
           title="Marcações por profissional"
-          year={yearStats.year}
+          period={period}
           items={yearStats.byProfessional}
         />
         <RankingCard
           title="Serviços mais marcados"
-          year={yearStats.year}
+          period={period}
           items={yearStats.byService}
         />
       </div>
-      <YearsTable years={stats.years} currentYear={stats.currentYear} isAdmin={isAdmin} />
+      <YearsTable
+        years={stats.years}
+        currentYear={stats.currentYear}
+        month={month}
+        isAdmin={isAdmin}
+      />
 
       {stats.invalidDates > 0 && (
         <p className="text-sm text-muted-foreground">
