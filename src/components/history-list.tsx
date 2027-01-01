@@ -25,6 +25,7 @@ import {
   ChevronsRight,
 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import { matchesCustomer } from "@/lib/customer-search";
 import { toast } from "sonner";
 import { useAppointments, type Appointment } from "@/hooks/appointments-context";
 import {
@@ -95,6 +96,7 @@ export default function HistoryList({ token }: HistoryListProps) {
     }
   }, [token, fetchAppointments, searchParams]);
 
+  const filterSearch = searchParams.get("search");
   const filterDate = searchParams.get("date");
   const filterService = searchParams.get("service");
   const filterProfessional = searchParams.get("professional");
@@ -105,6 +107,12 @@ export default function HistoryList({ token }: HistoryListProps) {
       (appointment) =>
         appointment.status === "FINISHED" || appointment.status === "CANCELED"
     );
+
+    if (filterSearch) {
+      filtered = filtered.filter((appointment) =>
+        matchesCustomer(appointment, filterSearch)
+      );
+    }
 
     if (filterDate) {
       filtered = filtered.filter(
@@ -144,6 +152,7 @@ export default function HistoryList({ token }: HistoryListProps) {
     });
   }, [
     appointments,
+    filterSearch,
     filterDate,
     filterService,
     filterProfessional,

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -47,6 +48,7 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
 
   const { services, professionals, fetchServicesAndProfessionals, fetchCategories } = useAppointments()
 
+  const [search, setSearch] = useState<string>(searchParams.get("search") || "");
   const [date, setDate] = useState<Date | undefined>(
     searchParams.get("date") ? new Date(searchParams.get("date") as string) : undefined,
   );
@@ -64,6 +66,10 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
 
   const applyFilters = () => {
     const params = new URLSearchParams();
+
+    if (search.trim()) {
+      params.set("search", search.trim());
+    }
 
     if (date) {
       params.set("date", formatDateToLocalString(date));
@@ -85,6 +91,7 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
   };
 
   const clearFilters = () => {
+    setSearch("");
     setDate(undefined);
     setService("");
     setProfessional("");
@@ -94,10 +101,26 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
 
   // Conteúdo comum dos filtros
   const FiltersContent = (
-    <div className="flex flex-col md:flex-row md:items-center gap-4 w-full">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        applyFilters();
+      }}
+      className="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4 w-full"
+    >
+      <Input
+        type="search"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Nome, email ou telefone"
+        aria-label="Pesquisar por nome, email ou telefone"
+        className="w-full md:w-60"
+      />
+
       <Popover>
         <PopoverTrigger asChild>
           <Button
+            type="button"
             variant="outline"
             className={cn(
               "flex justify-start text-left font-normal cursor-pointer w-full md:w-auto",
@@ -159,14 +182,14 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
       </Select>
 
       <Button
+        type="submit"
         variant="outline"
-        onClick={applyFilters}
         className="flex items-center gap-2  cursor-pointer w-full md:w-auto"
       >
         <Search className="h-4 w-4" />
         Filtrar
       </Button>
-    </div>
+    </form>
   );
 
   return (
@@ -180,7 +203,7 @@ export function HistoryFilters({token}: HistoryFiltersProps) {
               className="w-full flex items-center justify-between"
             >
               <span className="text-muted-foreground">
-                Filtrar por data, serviço ou profissional..
+                Filtrar por cliente, data, serviço..
               </span>
               <Filter className="h-6 w-6 text-gray-500" />
             </Button>
