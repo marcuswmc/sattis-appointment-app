@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { cn, todayAppointmentsUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar, ClipboardList, LayoutDashboard, Users, Scissors, LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
 import type { User } from "next-auth";
 import { useAppointments } from "@/hooks/appointments-context";
 import { CalendarClock } from "lucide-react";
-import { format } from "date-fns";
 
 interface NavItem {
   title: string;
@@ -68,7 +67,7 @@ export function DashboardNav({ user }: DashboardNavProps) {
     // Deixa o navegador abrir num novo separador (ctrl/cmd/shift + clique)
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    router.push(`/dashboard/appointments?date=${format(new Date(), "yyyy-MM-dd")}`);
+    router.push(todayAppointmentsUrl());
   };
 
   return (

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { todayAppointmentsUrl } from "@/lib/utils";
 
 export default async function Home() {
   const session = await auth();
@@ -8,5 +9,5 @@ export default async function Home() {
     redirect("/login");
   }
 
-  redirect("/dashboard/appointments");
+  redirect(todayAppointmentsUrl("Europe/Lisbon"));
 }

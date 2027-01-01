@@ -28,3 +28,10 @@ export function formatTime(date: string | Date): string {
     minute: "2-digit",
   }).format(new Date(date))
 }
+
+// Marcações no dia de hoje. No servidor (em UTC) é preciso indicar o fuso do estúdio
+export function todayAppointmentsUrl(timeZone?: string): string {
+  // "sv-SE" formata como YYYY-MM-DD
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date())
+  return `/dashboard/appointments?date=${today}`
+}
