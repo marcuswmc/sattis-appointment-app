@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { todayAppointmentsUrl } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import { Field, FieldGroup, FieldLabel } from "./ui/field";
 
@@ -31,7 +32,7 @@ export function LoginForm() {
           description: "Email ou senha inválidos",
         });
       } else {
-        router.push("/dashboard/appointments");
+        router.push(todayAppointmentsUrl());
         router.refresh();
       }
     } catch (error) {

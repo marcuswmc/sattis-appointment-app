@@ -76,6 +76,23 @@ export function AppointmentFilters({ token }: AppointmentFiltersProps) {
     fetchFiltersData();
   }, [token, fetchServicesAndProfessionals, fetchCategories]);
 
+  // O menu lateral muda o URL sem remontar os filtros: mostrar sempre o que está aplicado
+  const dateParam = searchParams.get("date");
+  const serviceParam = searchParams.get("service") || "";
+  const professionalParam = searchParams.get("professional") || "";
+
+  useEffect(() => {
+    setDate(dateParam ? new Date(dateParam) : undefined);
+  }, [dateParam]);
+
+  useEffect(() => {
+    setService(serviceParam);
+  }, [serviceParam]);
+
+  useEffect(() => {
+    setProfessional(professionalParam);
+  }, [professionalParam]);
+
   const applyFilters = () => {
     const params = new URLSearchParams();
 
