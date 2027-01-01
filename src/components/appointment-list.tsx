@@ -31,6 +31,8 @@ import {
 import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAppointments, type Appointment } from "@/hooks/appointments-context";
+import { canMarkMissed, useMissedActions } from "@/hooks/use-missed-actions";
+import { MissedFlag } from "@/components/missed-flag";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -91,9 +93,9 @@ export function AppointmentList({ token }: AppointmentListProps) {
     isLoading,
     fetchAppointments,
     setAppointments,
-    customerMissedStatus,
-    updateCustomerMissedStatus,
+    getMissedCount,
   } = useAppointments();
+  const { setMissed } = useMissedActions(token);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<
@@ -168,14 +170,11 @@ export function AppointmentList({ token }: AppointmentListProps) {
 
     if (filterMissed === "true") {
       filtered = filtered.filter(
-        (appointment) =>
-          customerMissedStatus[appointment.customerEmail] === true
+        (appointment) => getMissedCount(appointment.customerEmail) > 0
       );
     } else if (filterMissed === "false") {
       filtered = filtered.filter(
-        (appointment) =>
-          customerMissedStatus[appointment.customerEmail] === false ||
-          customerMissedStatus[appointment.customerEmail] === undefined
+        (appointment) => getMissedCount(appointment.customerEmail) === 0
       );
     }
 
@@ -190,7 +189,7 @@ export function AppointmentList({ token }: AppointmentListProps) {
     filterService,
     filterProfessional,
     filterMissed,
-    customerMissedStatus,
+    getMissedCount,
   ]);
 
   const handleCancelAppointment = useCallback((id: string) => {
@@ -280,89 +279,6 @@ export function AppointmentList({ token }: AppointmentListProps) {
     [token, setAppointments]
   );
 
-  const handleToggleMissed = useCallback(
-    async (
-      id: string,
-      customerEmail: string,
-      currentAppointmentIsMissed: boolean,
-      customerHasOverallMissedFlag: boolean
-    ) => {
-      if (!token) return;
-
-      try {
-        if (customerHasOverallMissedFlag) {
-          // Ação: "Remover falta" -> chamar reset-missed-count
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/appointments/reset-missed-count/${customerEmail}`,
-            {
-              method: "PATCH",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          );
-
-          if (response.ok) {
-            toast("Faltas redefinidas", {
-              description: `Todas as faltas para ${customerEmail} foram redefinidas.`,
-            });
-            updateCustomerMissedStatus(customerEmail, false);
-            setAppointments((prevAppointments) =>
-              prevAppointments.map((app) =>
-                app.customerEmail === customerEmail
-                  ? { ...app, isMissed: false }
-                  : app
-              )
-            );
-          } else {
-            toast.error("Erro ao redefinir faltas", {
-              description: "Não foi possível redefinir as faltas do cliente.",
-            });
-          }
-        } else {
-          // Ação: "Marcar com falta" -> chamar toggle-missed
-          const newMissedStatus = !currentAppointmentIsMissed;
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/appointment/toggle-missed/${id}`,
-            {
-              method: "PATCH",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-              },
-              body: JSON.stringify({ isMissed: newMissedStatus }),
-            }
-          );
-
-          if (response.ok) {
-            toast("Status de falta atualizado", {
-              description: `Agendamento ${
-                newMissedStatus ? "marcado com falta" : "removido da falta"
-              } com sucesso`,
-            });
-            updateCustomerMissedStatus(customerEmail, newMissedStatus);
-            setAppointments((prevAppointments) =>
-              prevAppointments.map((app) =>
-                app._id === id ? { ...app, isMissed: newMissedStatus } : app
-              )
-            );
-          } else {
-            toast.error("Erro ao atualizar status de falta", {
-              description: "Não foi possível atualizar o status de falta",
-            });
-          }
-        }
-      } catch (error) {
-        toast.error("Erro de rede", {
-          description: "Não foi possível conectar ao servidor.",
-        });
-        console.error("Network error:", error);
-      }
-    },
-    [token, setAppointments, updateCustomerMissedStatus]
-  );
-
   const columns: ColumnDef<Appointment>[] = useMemo(
     () => [
       {
@@ -431,25 +347,19 @@ export function AppointmentList({ token }: AppointmentListProps) {
       {
         id: "missed",
         header: "Falta",
-        cell: ({ row }) => {
-          const hasCustomerMissedFlag =
-            customerMissedStatus[row.original.customerEmail];
-          return (
-            <div>
-              {hasCustomerMissedFlag && (
-                <Flag className="h-4 w-4 text-red-500" />
-              )}
-            </div>
-          );
-        },
+        cell: ({ row }) => (
+          <MissedFlag
+            isMissed={row.original.isMissed}
+            customerEmail={row.original.customerEmail}
+            count={getMissedCount(row.original.customerEmail)}
+          />
+        ),
       },
       {
         id: "actions",
         header: "Ações",
         cell: ({ row }) => {
           const appointment = row.original;
-          const hasCustomerMissedFlag =
-            customerMissedStatus[appointment.customerEmail];
 
           return (
             <DropdownMenu>
@@ -475,19 +385,11 @@ export function AppointmentList({ token }: AppointmentListProps) {
                   <X className="mr-2 h-4 w-4" /> Cancelar
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() =>
-                    handleToggleMissed(
-                      appointment._id,
-                      appointment.customerEmail,
-                      appointment.isMissed,
-                      hasCustomerMissedFlag
-                    )
-                  }
+                  disabled={!appointment.isMissed && !canMarkMissed(appointment)}
+                  onClick={() => setMissed(appointment, !appointment.isMissed)}
                 >
                   <Flag className="mr-2 h-4 w-4" />
-                  {hasCustomerMissedFlag
-                    ? "Remover falta"
-                    : "Marcar com falta"}
+                  {appointment.isMissed ? "Remover falta" : "Marcar com falta"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -496,7 +398,7 @@ export function AppointmentList({ token }: AppointmentListProps) {
         enableHiding: false,
       },
     ],
-    [customerMissedStatus, handleFinishAppointment, handleCancelAppointment, handleToggleMissed]
+    [getMissedCount, handleFinishAppointment, handleCancelAppointment, setMissed]
   );
 
   const table = useReactTable({
