@@ -44,5 +44,5 @@ export function formatStudioDateTime(date: string | Date): string {
     hour: "2-digit",
     minute: "2-digit",
   })
-  return `${day} às ${time}`
+  return `${day} às\u00a0${time}`
 }

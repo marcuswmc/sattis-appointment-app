@@ -247,8 +247,8 @@ export default function HistoryList({ token }: HistoryListProps) {
                 Canceled
               </div>
               {row.original.canceledAt && (
-                <p className="text-muted-foreground text-xs">
-                  Cancelado em {formatStudioDateTime(row.original.canceledAt)}
+                <p className="text-muted-foreground w-20 text-center text-xs whitespace-normal">
+                  {formatStudioDateTime(row.original.canceledAt)}
                 </p>
               )}
             </div>
