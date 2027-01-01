@@ -28,30 +28,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RegisterMissedDialog } from "@/components/register-missed-dialog";
 import { useAppointments, type Appointment } from "@/hooks/appointments-context";
 import { useMissedActions } from "@/hooks/use-missed-actions";
+import { matchesCustomer } from "@/lib/customer-search";
 import { formatDate } from "@/lib/utils";
 
 const PAGE_SIZE = 50;
 const ALL = "all";
-
-const normalize = (text: string) =>
-  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-
-const matchesSearch = (appointment: Appointment, search: string) => {
-  const term = normalize(search.trim());
-  if (!term) return true;
-  if (
-    normalize(appointment.customerName).includes(term) ||
-    normalize(appointment.customerEmail).includes(term)
-  ) {
-    return true;
-  }
-  const digits = term.replace(/\D/g, "");
-  return (
-    /^[\d\s()+.-]+$/.test(term) &&
-    digits.length > 0 &&
-    appointment.customerPhone.replace(/\D/g, "").includes(digits)
-  );
-};
 
 const countLabel = (count: number) => `${count} ${count === 1 ? "falta" : "faltas"}`;
 
@@ -90,7 +71,7 @@ export function MissedManager({ token }: { token: string | undefined }) {
     () =>
       missedAppointments.filter(
         (appointment) =>
-          matchesSearch(appointment, search) &&
+          matchesCustomer(appointment, search) &&
           (professional === ALL || appointment.professionalId?._id === professional) &&
           (!from || appointment.date >= from) &&
           (!to || appointment.date <= to)
