@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Calendar, ClipboardList, LayoutDashboard, Users, Scissors, LogOut } from "lucide-react";
+import { Calendar, ClipboardList, LayoutDashboard, Users, Scissors, LogOut, UserX } from "lucide-react";
 import { signOut } from "next-auth/react";
 import type { User } from "next-auth";
 import { useAppointments } from "@/hooks/appointments-context";
@@ -38,14 +38,14 @@ export function DashboardNav({ user }: DashboardNavProps) {
       icon: <Calendar className="mr-2 h-5 w-5" />,
     },
     {
-      title: "Agenda",
-      href: "/dashboard/schedule",
-      icon: <CalendarClock className="mr-2 h-5 w-5" />,
-    },
-    {
       title: "Histórico",
       href: "/dashboard/history",
       icon: <ClipboardList className="mr-2 h-5 w-5" />,
+    },
+    {
+      title: "Faltas",
+      href: "/dashboard/missed",
+      icon: <UserX className="mr-2 h-5 w-5" />,
     },
     {
       title: "Serviços",
@@ -58,6 +58,11 @@ export function DashboardNav({ user }: DashboardNavProps) {
       href: "/dashboard/professionals",
       icon: <Users className="mr-2 h-5 w-5" />,
       adminOnly: true,
+    },
+    {
+      title: "Agenda",
+      href: "/dashboard/schedule",
+      icon: <CalendarClock className="mr-2 h-5 w-5" />,
     },
   ];
 

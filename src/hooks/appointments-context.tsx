@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useCallback, useEffect, Suspense } from "react"; // Adicionado useEffect
+import { createContext, useContext, useState, ReactNode, useCallback, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
 export interface Category {
@@ -27,6 +27,9 @@ export interface Professional {
 
 export interface Appointment {
   isMissed: boolean;
+  // Não existe nos cancelamentos antigos
+  canceledAt?: string;
+  canceledBy?: "STAFF" | "CUSTOMER";
   _id: string;
   date: string;
   time: string;
@@ -44,14 +47,18 @@ type AppointmentsContextType = {
   services: Service[];
   professionals: Professional[];
   categories: Category[];
-  customerMissedStatus: Record<string, boolean>; 
+  missedAppointments: Appointment[];
+  missedError: boolean;
+  hasLoadedMissed: boolean;
+  // Número de faltas de um cliente (identificado pelo email)
+  getMissedCount: (email: string) => number;
+  fetchMissedAppointments: (token: string | undefined) => Promise<void>;
   isLoading: boolean;
   fetchAppointments: (token: string | undefined, statuses?: string[]) => Promise<void>;
   fetchServicesAndProfessionals: (token: string | undefined) => Promise<void>;
   fetchCategories: (token: string | undefined) => Promise<void>;
   setAppointments: (value: Appointment[] | ((prev: Appointment[]) => Appointment[])) => void;
-  // Novo: Função para atualizar o status de falta de um cliente
-  updateCustomerMissedStatus: (email: string, isMissed: boolean) => void;
+  setMissedAppointments: (value: Appointment[] | ((prev: Appointment[]) => Appointment[])) => void;
 };
 
 const defaultContext: AppointmentsContextType = {
@@ -60,13 +67,17 @@ const defaultContext: AppointmentsContextType = {
   services: [],
   professionals: [],
   categories: [],
-  customerMissedStatus: {}, // Inicializa vazio
+  missedAppointments: [],
+  missedError: false,
+  hasLoadedMissed: false,
+  getMissedCount: () => 0,
+  fetchMissedAppointments: async () => {},
   isLoading: false,
   fetchAppointments: async () => {},
   fetchServicesAndProfessionals: async () => {},
   fetchCategories: async () => {},
   setAppointments: () => {},
-  updateCustomerMissedStatus: () => {},
+  setMissedAppointments: () => {},
 };
 
 const AppointmentsContext = createContext<AppointmentsContextType>(defaultContext);
@@ -76,42 +87,46 @@ function AppointmentsProviderInner({ children }: { children: ReactNode }) {
   const [services, setServices] = useState<Service[]>([]);
   const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [customerMissedStatus, setCustomerMissedStatus] = useState<Record<string, boolean>>({}); // Estado para o status de falta do cliente
+  const [missedAppointments, setMissedAppointments] = useState<Appointment[]>([]);
+  const [missedError, setMissedError] = useState<boolean>(false);
+  const [hasLoadedMissed, setHasLoadedMissed] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const searchParams = useSearchParams();
 
-  // Função para buscar o status de falta de um cliente específico
-  const fetchCustomerMissedStatus = useCallback(async (email: string, token: string | undefined) => {
-    if (!token || !email) return;
+  const fetchMissedAppointments = useCallback(async (token: string | undefined) => {
+    if (!token) return;
     try {
-      const headers: Record<string, string> = {};
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/appointments/missed/${email}`, {
-        headers,
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/appointments/missed`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      if (response.ok) {
-        const data = await response.json();
-        // Se a contagem de faltas for maior que 0, o cliente tem falta
-        setCustomerMissedStatus(prev => ({ ...prev, [email]: data.missedCount > 0 }));
-      } else {
-        console.error(`Erro ao carregar status de falta para ${email}`);
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setMissedAppointments(await response.json());
+      setMissedError(false);
+      setHasLoadedMissed(true);
     } catch (error) {
-      console.error(`Erro ao buscar status de falta para ${email}:`, error);
+      console.error("Erro ao buscar faltas:", error);
+      setMissedError(true);
     }
   }, []);
 
-  // Função para atualizar o status de falta de um cliente (chamada após toggleMissedFlag)
-  const updateCustomerMissedStatus = useCallback((email: string, isMissed: boolean) => {
-    setCustomerMissedStatus(prev => ({ ...prev, [email]: isMissed }));
-  }, []);
+  const missedCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { customerEmail } of missedAppointments) {
+      const key = customerEmail.toLowerCase();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }, [missedAppointments]);
 
+  const getMissedCount = useCallback(
+    (email: string) => missedCounts.get(email.toLowerCase()) ?? 0,
+    [missedCounts]
+  );
 
   const fetchAppointments = useCallback(
     async (token: string | undefined, statuses?: string[]) => {
       setIsLoading(true);
+      fetchMissedAppointments(token);
       try {
         const params = new URLSearchParams();
 
@@ -141,13 +156,6 @@ function AppointmentsProviderInner({ children }: { children: ReactNode }) {
         if (response.ok) {
           const data = await response.json();
           setAppointments(data);
-
-          // Após buscar os agendamentos, buscar o status de falta para cada cliente único
-          const uniqueCustomerEmails: string[] = Array.from(new Set(data.map((app: Appointment) => app.customerEmail)));
-          uniqueCustomerEmails.forEach((email: string) => {
-            fetchCustomerMissedStatus(email, token);
-          });
-
         } else {
           console.error("Erro ao carregar os agendamentos");
         }
@@ -157,7 +165,7 @@ function AppointmentsProviderInner({ children }: { children: ReactNode }) {
         setIsLoading(false);
       }
     },
-    [searchParams, fetchCustomerMissedStatus]
+    [searchParams, fetchMissedAppointments]
   );
 
   const fetchServicesAndProfessionals = useCallback(async (token?: string) => {
@@ -233,13 +241,17 @@ function AppointmentsProviderInner({ children }: { children: ReactNode }) {
         services,
         professionals,
         categories,
-        customerMissedStatus,
+        missedAppointments,
+        missedError,
+        hasLoadedMissed,
+        getMissedCount,
+        fetchMissedAppointments,
         isLoading,
         fetchAppointments,
         fetchServicesAndProfessionals,
         fetchCategories,
         setAppointments,
-        updateCustomerMissedStatus,
+        setMissedAppointments,
       }}
     >
       {children}
